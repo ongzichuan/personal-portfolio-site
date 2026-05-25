@@ -64,4 +64,4 @@ stages:
 
               echo "ROLLOUT:"
               kubectl rollout status deployment/flask-k8s-app
-    displayName: Deploy to Kubernetes
+            displayName: Deploy to Kubernetes
