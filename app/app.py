@@ -6,7 +6,6 @@ import os
 from mysql.connector import Error
 
 app = Flask(__name__)
-print ("error"
 app.secret_key = os.getenv("FLASK_SECRET_KEY", "fallback-secret")
 
 # ── Flask-Login ───────────────────────────────────────────────
