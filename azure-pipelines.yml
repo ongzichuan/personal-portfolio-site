@@ -44,8 +44,24 @@ stages:
           - checkout: self
 
           - script: |
-              echo "Deploying image: $(dockerHubRepo):$(imageTag)"
-              kubectl set image deployment/flask-k8s-app flask-k8s-app=$(dockerHubRepo):$(imageTag)
-              kubectl rollout status deployment/flask-k8s-app
+             echo "WHOAMI:"
+              whoami
+              
+              echo "KUBECTL CONTEXT:"
+              kubectl config current-context || true
+
+              echo "NODES:"
+              kubectl get nodes -o wide
+
+              echo "BEFORE IMAGE:"
               kubectl get deployment flask-k8s-app -o yaml | grep image:
-            displayName: Deploy to Kubernetes
+
+              echo "SETTING IMAGE:"
+              kubectl set image deployment/flask-k8s-app flask-k8s-app=$(dockerHubRepo):$(imageTag)
+
+              echo "AFTER IMAGE:"
+              kubectl get deployment flask-k8s-app -o yaml | grep image:
+
+              echo "ROLLOUT:"
+              kubectl rollout status deployment/flask-k8s-app
+    displayName: Deploy to Kubernetes
