@@ -1,31 +1,39 @@
-name: Auto Deploy Portfolio
+name: Deploy 3D Portfolio
 
 on:
   push:
     branches:
       - main
-    paths:
-      - "**.html"
-      - "**.css"
-      - "**.js"
-      - "app.py"
-      - "Dockerfile"
-      - "docker-compose.yml"
-      - "compose.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portfolio-production
+  cancel-in-progress: false
 
 jobs:
   deploy:
     runs-on: [self-hosted, homelab]
 
     steps:
-      - name: Pull latest code
+      - name: Pull latest source code
         run: |
-          cd ~/portfolio-site
-          git pull origin main
+          cd /home/ongzichuan/portfolio-site
+          git fetch github main
+          git merge --ff-only github/main
 
-      - name: Rebuild and restart Docker Compose
+      - name: Build Docker image
         run: |
-          cd ~/portfolio-site
-          docker compose down
-          docker compose build --no-cache
-          docker compose up -d
+          cd /home/ongzichuan/portfolio-site
+          docker compose build nginx
+
+      - name: Deploy portfolio
+        run: |
+          cd /home/ongzichuan/portfolio-site
+          docker compose up -d --no-deps --wait nginx
+
+      - name: Verify website
+        run: |
+          curl --fail --retry 5 --retry-delay 3 http://localhost:8090/healthz
