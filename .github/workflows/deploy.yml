@@ -19,9 +19,13 @@ jobs:
 
     steps:
       - name: Pull latest source code
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           cd /home/ongzichuan/portfolio-site
-          git fetch github main
+          AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$AUTH"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" fetch github main
           git merge --ff-only github/main
 
       - name: Build Docker image
